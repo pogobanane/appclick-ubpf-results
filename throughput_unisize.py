@@ -9,6 +9,7 @@ from re import search, findall, MULTILINE
 from os.path import basename, getsize
 from typing import List, Any
 from plotting import HATCHES as hatches
+from plotting import map_grid_titles
 
 
 COLORS = [ str(i) for i in range(20) ]
@@ -38,7 +39,27 @@ system_map = {
         'ebpf-click-unikraftvm': 'Uk click (eBPF)',
         'click-unikraftvm': 'Uk click',
         'click-linuxvm': 'Linux click',
+        'linux': 'Linux',
+        'uk': 'Unikraft',
+        'ukebpfjit_nompk': 'MorphOS',
         }
+
+grid_title_map = {
+    'direction = rx': 'Receive (Empty, Firewall, IDS)',
+    'direction = tx': 'Transmit (Empty, Firewall, IDS)',
+    'direction = bi': 'Bi-directional (Mirror, NAT)',
+}
+
+vnf_map = {
+    'firewall-10000': 'Firewall-10k',
+    'firewall-1000': 'Firewall-1k',
+    'firewall-2': 'Firewall-2',
+    'filter': 'Firewall',
+    'empty': 'Empty',
+    'ids': 'IDS',
+    'nat': 'NAT',
+    'mirror': 'Mirror'
+}
 
 YLABEL = 'Throughput [Mpps]'
 XLABEL = 'VNF'
@@ -187,10 +208,27 @@ def main():
     #             rows += [[system, vnf, direction, value]]
     # df_ = pd.DataFrame(rows, columns=columns)
 
+    df = df[df["size"] == 64]
+    df = df[(df["system"] == "linux") | (df["system"] == "uk") | (df["system"] == "ukebpfjit_nompk")]
+
+    df.loc[(df["vnf"] == "mirror") | (df["vnf"] == "nat"), "direction"] = "bi"
+    df = pd.concat([
+        df[df['direction'] == 'rx'],
+        df[df['direction'] == 'tx'],
+        df[df['direction'] == 'bi'],
+    ])
+    df = pd.concat([
+        df[df['system'] == 'linux'],
+        df[df['system'] == 'uk'],
+        df[df['system'] == 'ukebpfjit_nompk'],
+    ])
+
     df['system'] = df['system'].apply(lambda row: system_map.get(str(row), row))
+    df['vnf'] = df['vnf'].apply(lambda row: vnf_map.get(str(row), row))
 
     # map colors to hues
     colors = sns.color_palette("pastel", len(df['system'].unique())-1) + [ mcolors.to_rgb('sandybrown') ]
+    colors = [ colors[1], colors[2], colors[0] ] + colors[3:]
     palette = dict(zip(df['system'].unique(), colors))
 
     # Plot using Seaborn
@@ -198,7 +236,7 @@ def main():
             col='direction',
             sharey = True,
             sharex = False,
-            # gridspec_kws={"width_ratios": [11, 1]},
+            gridspec_kws={"width_ratios": [3, 3, 2]},
     )
     grid.map_dataframe(sns.barplot,
                x='vnf',
@@ -210,9 +248,11 @@ def main():
 
     grid.add_legend(
             # bbox_to_anchor=(0.5, 0.77),
-            loc='right',
-            ncol=1, title=None, frameon=False,
+            loc='lower center',
+            ncol=3, title=None, frameon=False,
                     )
+
+    map_grid_titles(grid, grid_title_map)
 
     # Fix the legend hatches
     for i, legend_patch in enumerate(grid._legend.get_patches()):
@@ -242,8 +282,10 @@ def main():
                 bar.set_hatch(hatch)
 
         if (i, j, k) == (0, 0, 0):
-            barplot_add_hatches(grid.facet_axis(i, j), 2)
+            barplot_add_hatches(grid.facet_axis(i, j), 3)
         elif (i, j, k) == (0, 1, 0):
+            barplot_add_hatches(grid.facet_axis(i, j), 3)
+        elif (i, j, k) == (0, 2, 0):
             barplot_add_hatches(grid.facet_axis(i, j), 2)
 
     # def grid_set_titles(grid, titles):
@@ -278,16 +320,16 @@ def main():
     grid.set_xlabels(XLABEL)
     grid.set_ylabels(YLABEL)
     #
-    # grid.facet_axis(0, 0).annotate(
-    #     "↑ Higher is better", # or ↓ ← ↑ →
-    #     xycoords="axes points",
-    #     # xy=(0, 0),
-    #     xy=(0, 0),
-    #     xytext=(-37, -28),
-    #     # fontsize=FONT_SIZE,
-    #     color="navy",
-    #     weight="bold",
-    # )
+    grid.facet_axis(0, 0).annotate(
+        "↑ Higher is better", # or ↓ ← ↑ →
+        xycoords="axes points",
+        # xy=(0, 0),
+        xy=(0, 0),
+        xytext=(-37, -45),
+        # fontsize=FONT_SIZE,
+        color="navy",
+        weight="bold",
+    )
 
     # plt.xlabel(XLABEL)
     # plt.ylabel(YLABEL)
@@ -319,7 +361,7 @@ def main():
     # ax.set_position((0.1, 0.1, 0.5, 0.8))
     # plt.tight_layout(pad=0.1)
     # plt.subplots_adjust(right=0.78)
-    # fig.tight_layout(rect=(0, 0, 0.3, 1))
+    plt.tight_layout(rect=(0, 0, 1, 1))
     plt.savefig(args.output.name)
     plt.close()
 

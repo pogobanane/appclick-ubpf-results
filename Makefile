@@ -36,7 +36,7 @@ reconfiguration_stack.pdf:
 reconfiguration_stack_slides.pdf:
 	python3 reconfiguration_stack.py -s \
 		-o $(OUT_DIR)/reconfiguration_stack.pdf \
-		-W 4.5 -H 2.5 \
+		-W 4.0 -H 2.5 \
 		--1 $(DATA)/reconfiguration_*_rep?.csv --1-name stub
 
 throughput.pdf:
@@ -49,6 +49,13 @@ throughput_slides.pdf:
 	python3 throughput.py \
 		-W $(DWIDTH) -H 3 \
 		-o $(OUT_DIR)/throughput_slides.pdf \
+		--slides \
+		--1-name stub --1 ./data/v0.0.4-pre7/throughput_*_vpp_*.csv
+
+throughput_unisize.pdf:
+	python3 throughput_unisize.py \
+		-W 8 -H 2.2 \
+		-o $(OUT_DIR)/throughput_unisize.pdf \
 		--slides \
 		--1-name stub --1 ./data/v0.0.4-pre7/throughput_*_vpp_*.csv
 

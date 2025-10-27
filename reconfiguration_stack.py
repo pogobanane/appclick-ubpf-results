@@ -384,11 +384,13 @@ def main():
     df = data.groupby(['system', 'Contributor'])['restart_s'].mean().reset_index()
     df['restart_s'] = df['restart_s']/1000000
     # sudo /bin/sh -c 'time ip l set eno1 xdpgeneric obj ./nix/builds/xdp/lib/reflector.o sec xdp'
-    xdp_df = pd.DataFrame([['ebpf-linuxvm', 'VNF configuration', 26]], columns=['system', 'Contributor', 'restart_s'])
-    df = pd.concat([df, xdp_df])
+    if not args.slides:
+        xdp_df = pd.DataFrame([['ebpf-linuxvm', 'VNF configuration', 26]], columns=['system', 'Contributor', 'restart_s'])
+        df = pd.concat([df, xdp_df])
 
     df['system'] = df['system'].apply(lambda row: system_map.get(str(row), row))
-    df['system'] = pd.Categorical(df['system'], ['Unikraft/Click', 'Linux/Click', 'XDP', 'MorphOS'])
+    categories = [ 'Unikraft/Click', 'Linux/Click', ] + ([ 'XDP', 'MorphOS' ] if not args.slides else [ 'MorphOS' ])
+    df['system'] = pd.Categorical(df['system'], categories)
     # Plot using Seaborn
     sns.histplot(
                data=df,
