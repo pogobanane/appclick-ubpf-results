@@ -86,6 +86,12 @@ latency_cdf.pdf:
   	--6-name "Unikraft: mirror" "l:" "cyan" --6 $(DATA)/latency_uk_64B_vpp_mirror_100kpps_rep?.histogram.csv \
   	--7-name "Unikraft: NAT" "l:" "purple" --7 $(DATA)/latency_uk_64B_vpp_nat_100kpps_rep?.histogram.csv \
 
+latency_cdf_slides.pdf:
+	python3 latency_cdf.py -W $(WIDTH) -H 2.1 \
+  	-o $(OUT_DIR)/latency_cdf_slides.pdf \
+  	--4-name "Linux: NAT" "l--" "green" --4 $(DATA)/latency_linux_64B_vpp_nat_100kpps_rep?.histogram.csv \
+  	--5-name "Unikraft: NAT" "l-" "orange" --7 $(DATA)/latency_uk_64B_vpp_nat_100kpps_rep?.histogram.csv \
+  	--7-name "MorphOS: NAT" "l:" "blue" --5 $(DATA)/latency_ukebpfjit_64B_vpp_nat_100kpps_rep?.histogram.csv \
 
 firewall.pdf:
 	python3 firewall.py -W 4 -H 1.7 -l \

@@ -284,6 +284,7 @@ def main():
     foo = calc_speedup(df, "uk", "ukebpfjit_nompk")
     print("Speedup of MorphOS over Unikraft (in times, not pps)")
     print(foo.to_string())
+    print(f"Average Speedup of MorphOS over Unikraft: {foo[foo['direction'].isin([ 'rx', 'tx' ])]['pps'].mean():.2f}")
 
     foo = calc_speedup(df, "linux", "ukebpfjit_nompk")
     print("Speedup of MorphOS over Linux (in times, not pps)")
